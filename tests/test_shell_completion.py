@@ -559,3 +559,36 @@ def test_files_closed(runner) -> None:
             assert not current_warnings, "There should be no warnings to start"
             _get_completions(cli, args=[], incomplete="")
             assert not current_warnings, "There should be no warnings after either"
+
+
+def test_callable_default_not_called_during_completion():
+    """Callable defaults should not be invoked during tab-completion.
+
+    This is important for expensive defaults that should not be computed
+    during shell completion, as they can slow down the completion process.
+    References: https://github.com/pallets/click/issues/2614
+    """
+    call_count = 0
+
+    def expensive_default():
+        nonlocal call_count
+        call_count += 1
+        return "expensive_value"
+
+    @click.command()
+    @click.option("--value", default=expensive_default)
+    def cli(value):
+        click.echo(f"value = {value}")
+
+    # During normal execution, the callable is invoked
+    runner = click.testing.CliRunner()
+    result = runner.invoke(cli, [])
+    assert result.exit_code == 0
+    assert "expensive_value" in result.output
+    assert call_count == 1
+
+    # During shell completion (resilient parsing), the callable should NOT be invoked
+    call_count = 0
+    comp = ShellComplete(cli, {}, cli.name, "_CLICK_COMPLETE")
+    completions = comp.get_completions([], "")
+    assert call_count == 0, "Callable default was invoked during completion"

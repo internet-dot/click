@@ -2277,6 +2277,9 @@ class Parameter:
 
         .. versionchanged:: 8.0
             Added the ``call`` parameter.
+
+            During resilient parsing, callable defaults are not called to avoid
+            side effects during tab-completion.
         """
         name = self.name
         value = ctx.lookup_default(name, call=False) if name is not None else None
@@ -2286,7 +2289,7 @@ class Parameter:
         ):
             value = self.default
 
-        if call and callable(value):
+        if call and callable(value) and not ctx.resilient_parsing:
             value = value()
 
         return value
@@ -2899,7 +2902,7 @@ class Option(Parameter):
         # https://github.com/pallets/click/issues/3121
         if value is True and self.is_flag:
             value = self.flag_value
-        elif call and callable(value):
+        elif call and callable(value) and not ctx.resilient_parsing:
             value = value()
 
         return value

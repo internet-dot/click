@@ -325,11 +325,6 @@ def _param_memo(f: t.Callable[..., t.Any], param: Parameter) -> None:
 def argument(
     *param_decls: str,
     cls: type[Argument] | None = None,
-    # Explicitly type shell_complete to match Option's typing
-    shell_complete: t.Callable[
-        [Context, "Parameter", str], list["CompletionItem"] | list[str]
-    ]
-    | None = None,
     **attrs: t.Any,
 ) -> t.Callable[[FC], FC]:
     """Attaches an argument to the command.  All positional arguments are
@@ -351,10 +346,6 @@ def argument(
         cls = Argument
 
     def decorator(f: FC) -> FC:
-        # Extract shell_complete from kwargs and pass it explicitly
-        # to match Option's typing behavior
-        if shell_complete is not None:
-            attrs = {**attrs, 'shell_complete': shell_complete}
         _param_memo(f, cls(param_decls, **attrs))
         return f
 
