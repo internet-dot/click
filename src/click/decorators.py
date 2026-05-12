@@ -17,6 +17,46 @@ from .utils import echo
 if t.TYPE_CHECKING:
     import typing_extensions as te
 
+    class _ArgumentKwargs(t.TypedDict, total=False):
+        type: t.Any
+        required: t.Any
+        default: t.Any
+        callback: t.Any
+        nargs: t.Any
+        metavar: t.Any
+        expose_value: t.Any
+        is_eager: t.Any
+        envvar: t.Any
+        shell_complete: t.Any
+        deprecated: t.Any
+
+    class _OptionKwargs(t.TypedDict, total=False):
+        type: t.Any
+        required: t.Any
+        default: t.Any
+        callback: t.Any
+        nargs: t.Any
+        metavar: t.Any
+        expose_value: t.Any
+        is_eager: t.Any
+        envvar: t.Any
+        shell_complete: t.Any
+        deprecated: t.Any
+        multiple: t.Any
+        show_default: t.Any
+        prompt: t.Any
+        confirmation_prompt: t.Any
+        prompt_required: t.Any
+        hide_input: t.Any
+        is_flag: t.Any
+        flag_value: t.Any
+        count: t.Any
+        allow_from_autoenv: t.Any
+        help: t.Any
+        hidden: t.Any
+        show_choices: t.Any
+        show_envvar: t.Any
+
     P = te.ParamSpec("P")
 
 R = t.TypeVar("R")
@@ -322,7 +362,7 @@ def _param_memo(f: t.Callable[..., t.Any], param: Parameter) -> None:
 
 
 def argument(
-    *param_decls: str, cls: type[Argument] | None = None, **attrs: t.Any
+    *param_decls: str, cls: type[Argument] | None = None, **attrs: te.Unpack[_ArgumentKwargs]
 ) -> t.Callable[[FC], FC]:
     """Attaches an argument to the command.  All positional arguments are
     passed as parameter declarations to :class:`Argument`; all keyword
@@ -350,7 +390,7 @@ def argument(
 
 
 def option(
-    *param_decls: str, cls: type[Option] | None = None, **attrs: t.Any
+    *param_decls: str, cls: type[Option] | None = None, **attrs: te.Unpack[_OptionKwargs]
 ) -> t.Callable[[FC], FC]:
     """Attaches an option to the command.  All positional arguments are
     passed as parameter declarations to :class:`Option`; all keyword
