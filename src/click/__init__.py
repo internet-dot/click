@@ -52,6 +52,8 @@ from .termui import prompt as prompt
 from .termui import secho as secho
 from .termui import style as style
 from .termui import unstyle as unstyle
+from ._termui_impl import ProgressBar as ProgressBar
+
 from .types import BOOL as BOOL
 from .types import Choice as Choice
 from .types import DateTime as DateTime
