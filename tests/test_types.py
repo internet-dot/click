@@ -255,3 +255,16 @@ def test_choice_get_invalid_choice_message():
     choice = click.Choice(["a", "b", "c"])
     message = choice.get_invalid_choice_message("d", ctx=None)
     assert message == "'d' is not one of 'a', 'b', 'c'."
+
+
+@pytest.mark.parametrize("rv", [b"-", "-"])
+def test_path_allow_dash_no_bytes_warning(rv):
+    """BytesWarning should not be raised when allow_dash is used with bytes rv."""
+    import warnings
+
+    path = click.Path(file_okay=True, dir_okay=False, allow_dash=True)
+    ctx = click.Context(click.Command("cli"))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", BytesWarning)
+        path.convert(rv, None, ctx)
+    assert not any(issubclass(w.category, BytesWarning) for w in caught)
