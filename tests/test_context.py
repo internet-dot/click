@@ -780,3 +780,42 @@ def test_propagate_opt_prefixes():
     ctx = click.Context(click.Command("test2"), parent=parent)
 
     assert ctx._opt_prefixes == {"-", "--", "!"}
+
+
+def test_resilient_parsing_skips_callable_defaults(runner):
+    """Callable defaults should not be invoked during resilient parsing
+    (e.g. tab-completion). Refs: #2614."""
+
+    call_count = 0
+
+    def expensive_default():
+        nonlocal call_count
+        call_count += 1
+        return "expensive"
+
+    @click.command()
+    @click.option("--val", default=expensive_default)
+    def cli(val):
+        click.echo(f"val={val}")
+
+    # Normal invocation: callable default should be invoked
+    result = runner.invoke(cli, standalone_mode=False)
+    assert result.exit_code == 0
+    assert call_count == 1
+    assert result.output == "val=expensive\n"
+
+    # Resilient parsing: callable default should NOT be invoked
+    call_count = 0
+    result = runner.invoke(cli, [], resilient_parsing=True)
+    assert result.exit_code == 0
+    assert call_count == 0
+
+    # Even when a value is explicitly provided, resilient parsing should
+    # still skip the callable default (but the explicit value takes
+    # precedence anyway, so this just verifies no side effects).
+    call_count = 0
+    result = runner.invoke(
+        cli, ["--val", "explicit"], resilient_parsing=True
+    )
+    assert result.exit_code == 0
+    assert call_count == 0
