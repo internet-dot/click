@@ -7,6 +7,8 @@ composable.
 
 from __future__ import annotations
 
+import typing as t
+
 from .core import Argument as Argument
 from .core import Command as Command
 from .core import CommandCollection as CommandCollection
@@ -72,6 +74,9 @@ from .utils import get_app_dir as get_app_dir
 from .utils import get_binary_stream as get_binary_stream
 from .utils import get_text_stream as get_text_stream
 from .utils import open_file as open_file
+
+if t.TYPE_CHECKING:
+    from ._termui_impl import ProgressBar as ProgressBar
 
 
 def __getattr__(name: str) -> object:
